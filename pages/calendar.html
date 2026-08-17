@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar · Estreccella</title>
+<style>
+/* ============================================================
+   Estreccella — shared stylesheet
+   Notion-inspired, off-white/ink palette, one accent, P1–P5 scale
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --ink: #1B1B18;
+  --ink-soft: #4A4A45;
+  --muted: #8A8A82;
+  --line: #E8E5DD;
+  --line-strong: #D8D4C9;
+  --accent: #3D3D8F;
+  --accent-soft: #ECECF8;
+  --accent-ink: #FFFFFF;
+
+  --p1: #C0392B;
+  --p1-soft: #FBEAE8;
+  --p2: #D9822B;
+  --p2-soft: #FDF0E2;
+  --p3: #B8960F;
+  --p3-soft: #FBF5DC;
+  --p4: #3F7A5C;
+  --p4-soft: #E6F2EC;
+  --p5: #6B5B95;
+  --p5-soft: #EFECF6;
+
+  --status-todo: #8A8A82;
+  --status-todo-soft: #F0EFEA;
+  --status-progress: #2C6FBF;
+  --status-progress-soft: #E7F0FB;
+  --status-done: #3F7A5C;
+  --status-done-soft: #E6F2EC;
+
+  --danger: #B3261E;
+  --success: #3F7A5C;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(27, 27, 24, 0.06);
+  --shadow-md: 0 6px 20px rgba(27, 27, 24, 0.08);
+
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --sidebar-w: 232px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+p { margin: 0 0 8px; line-height: 1.5; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font-family: inherit; }
+
+/* ---------------- App shell ---------------- */
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 20px;
+}
+.sidebar-brand .mark {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 16px;
+}
+.sidebar-brand .name { font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+
+.nav-group { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 500;
+  border: 1px solid transparent;
+}
+.nav-link:hover { background: var(--bg); color: var(--ink); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent); }
+.nav-link svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-divider { height: 1px; background: var(--line); margin: 10px 4px; }
+.nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 12px 10px 4px; }
+
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.sidebar-user:hover { border-color: var(--line-strong); }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 600; font-size: 13px; flex-shrink: 0;
+}
+.sidebar-user .who { min-width: 0; }
+.sidebar-user .who .n { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user .who .r { font-size: 11px; color: var(--muted); }
+
+.main { flex: 1; min-width: 0; padding: 28px 36px 60px; max-width: 1200px; }
+.main-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; gap: 16px; flex-wrap: wrap; }
+.main-header h1 { font-size: 28px; }
+.main-header .sub { color: var(--muted); font-size: 14px; }
+
+/* ---------------- Buttons ---------------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px; border-radius: var(--radius-sm);
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  transition: background 0.12s, border-color 0.12s;
+}
+.btn:hover { background: var(--bg); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: #33336f; }
+.btn-danger { color: var(--danger); border-color: #EBCFC9; }
+.btn-danger:hover { background: var(--p1-soft); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--bg); }
+.btn-sm { padding: 6px 10px; font-size: 12.5px; }
+.btn-icon { padding: 7px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------------- Cards / stat blocks ---------------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 18px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px 18px; }
+.stat-card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.stat-card .value { font-family: var(--font-display); font-size: 30px; font-weight: 600; }
+.stat-card.accent .value { color: var(--accent); }
+.stat-card.danger .value { color: var(--p1); }
+.stat-card.success .value { color: var(--p4); }
+
+/* ---------------- Week Pulse (signature element) ---------------- */
+.pulse {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
+  padding: 16px 18px 12px; margin-bottom: 22px;
+}
+.pulse-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.pulse-head h3 { font-size: 14px; color: var(--ink-soft); font-family: var(--font-body); font-weight: 600; }
+.pulse-head .pulse-meta { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+.pulse-track { display: flex; gap: 6px; align-items: flex-end; height: 54px; }
+.pulse-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pulse-bar-wrap { width: 100%; height: 38px; background: var(--bg); border-radius: 5px; overflow: hidden; position: relative; border: 1px solid var(--line); }
+.pulse-bar-fill { position: absolute; bottom: 0; left: 0; right: 0; background: var(--accent); opacity: 0.85; border-radius: 0 0 4px 4px; }
+.pulse-day-label { font-size: 10.5px; color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; }
+.pulse-day.is-today .pulse-bar-wrap { border-color: var(--accent); }
+
+/* ---------------- Badges ---------------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.badge-p1 { background: var(--p1-soft); color: var(--p1); }
+.badge-p2 { background: var(--p2-soft); color: var(--p2); }
+.badge-p3 { background: var(--p3-soft); color: var(--p3); }
+.badge-p4 { background: var(--p4-soft); color: var(--p4); }
+.badge-p5 { background: var(--p5-soft); color: var(--p5); }
+.badge-todo { background: var(--status-todo-soft); color: var(--status-todo); }
+.badge-in-progress { background: var(--status-progress-soft); color: var(--status-progress); }
+.badge-done { background: var(--status-done-soft); color: var(--status-done); }
+.badge-active { background: var(--status-progress-soft); color: var(--status-progress); }
+.badge-planning { background: var(--status-todo-soft); color: var(--status-todo); }
+.badge-completed { background: var(--status-done-soft); color: var(--status-done); }
+.badge-archived { background: var(--p1-soft); color: var(--p1); }
+.badge-admin { background: var(--accent-soft); color: var(--accent); }
+.badge-user { background: var(--status-todo-soft); color: var(--ink-soft); }
+.badge-overdue { background: var(--p1-soft); color: var(--p1); }
+
+/* ---------------- Tables ---------------- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 620px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--bg); }
+td.is-done { color: var(--muted); text-decoration: line-through; }
+
+/* ---------------- Task list (Dashboard) ---------------- */
+.task-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.task-row:last-child { border-bottom: none; }
+.task-check {
+  width: 19px; height: 19px; border-radius: 50%; border: 1.5px solid var(--line-strong);
+  flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: var(--surface);
+}
+.task-check.checked { background: var(--status-done); border-color: var(--status-done); color: #fff; }
+.task-main { flex: 1; min-width: 0; }
+.task-title { font-size: 14px; font-weight: 500; }
+.task-title.done { text-decoration: line-through; color: var(--muted); }
+.task-meta { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.task-meta .due { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+.task-meta .due.overdue { color: var(--p1); font-weight: 600; }
+
+/* ---------------- Filters / toolbar ---------------- */
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.select, .input, .textarea {
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface);
+  padding: 8px 10px; font-size: 13.5px; font-family: inherit; color: var(--ink);
+}
+.select:focus, .input:focus, .textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.input-search { min-width: 220px; }
+.quick-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px; margin-bottom: 18px; }
+.quick-add .input[type="text"] { flex: 1; min-width: 180px; }
+
+/* ---------------- Empty state ---------------- */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+.empty-state .icon { font-size: 28px; margin-bottom: 8px; }
+.empty-state .title { color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+
+/* ---------------- Modal ---------------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(27, 27, 24, 0.35);
+  display: flex; align-items: center; justify-content: center; z-index: 60; padding: 20px;
+}
+.modal { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-md); }
+.modal.wide { max-width: 680px; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.modal-head h3 { font-size: 17px; }
+.modal-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.modal-foot { padding: 14px 20px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.field-row { display: flex; gap: 10px; }
+.field-row .field { flex: 1; }
+
+/* ---------------- Slide-over (profile) ---------------- */
+.slideover-overlay { position: fixed; inset: 0; background: rgba(27,27,24,0.3); z-index: 60; }
+.slideover { position: fixed; top: 0; right: 0; height: 100vh; width: 360px; max-width: 92vw; background: var(--surface); box-shadow: var(--shadow-md); z-index: 61; display: flex; flex-direction: column; }
+.slideover-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.slideover-body { padding: 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------------- Toasts ---------------- */
+.toast-stack { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
+.toast {
+  background: var(--ink); color: #fff; padding: 11px 16px; border-radius: var(--radius-sm);
+  font-size: 13.5px; box-shadow: var(--shadow-md); animation: toast-in 0.18s ease-out;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.error { background: var(--danger); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ---------------- Calendar ---------------- */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.cal-col { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); min-height: 320px; display: flex; flex-direction: column; }
+.cal-col.weekend { background: #F5F4F0; }
+.cal-col-head { padding: 10px 10px 8px; border-bottom: 1px solid var(--line); }
+.cal-col-head .dow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cal-col-head .dnum { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+.cal-col-head.is-today .dnum { color: var(--accent); }
+.cal-events { padding: 8px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.cal-event { border-radius: var(--radius-sm); padding: 6px 8px; font-size: 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.cal-event.p1 { border-color: var(--p1); background: var(--p1-soft); }
+.cal-event.p2 { border-color: var(--p2); background: var(--p2-soft); }
+.cal-event.p3 { border-color: var(--p3); background: var(--p3-soft); }
+.cal-event.p4 { border-color: var(--p4); background: var(--p4-soft); }
+.cal-event.p5 { border-color: var(--p5); background: var(--p5-soft); }
+.cal-event.is-done { opacity: 0.55; text-decoration: line-through; }
+.cal-event.is-overdue { outline: 1px solid var(--p1); }
+.cal-event .t { font-weight: 600; }
+.cal-event .h { color: var(--muted); font-family: var(--font-mono); font-size: 10.5px; }
+
+/* ---------------- Kanban ---------------- */
+.kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
+.kanban-col { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); min-height: 220px; }
+.kanban-col-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.kanban-col-head .title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-soft); }
+.kanban-col-head .count { font-family: var(--font-mono); font-size: 12px; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 999px; }
+.kanban-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; min-height: 120px; }
+.kanban-body.drag-over { background: var(--accent-soft); }
+.kanban-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; cursor: grab; box-shadow: var(--shadow-sm); }
+.kanban-card:active { cursor: grabbing; }
+.kanban-card .title { font-size: 13.5px; font-weight: 500; margin-bottom: 6px; }
+.kanban-card .foot { display: flex; justify-content: space-between; align-items: center; }
+.kanban-card .hrs { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+
+/* ---------------- Gantt ---------------- */
+.gantt { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.gantt-row { display: flex; align-items: center; border-bottom: 1px solid var(--line); padding: 9px 14px; gap: 12px; }
+.gantt-row:last-child { border-bottom: none; }
+.gantt-label { width: 220px; flex-shrink: 0; font-size: 13px; }
+.gantt-label .milestone-flag { font-size: 10.5px; color: var(--p5); font-weight: 700; margin-right: 4px; }
+.gantt-track { flex: 1; height: 18px; background: var(--bg); border-radius: 4px; position: relative; }
+.gantt-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--ink); }
+.gantt-bar.on-track { background: var(--ink); }
+.gantt-bar.due-soon { background: var(--p2); }
+.gantt-bar.overdue { background: var(--p1); }
+.gantt-bar.done { background: var(--p4); }
+.gantt-legend { display: flex; gap: 16px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ink-soft); flex-wrap: wrap; }
+.gantt-legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+
+/* ---------------- Rich text editor ---------------- */
+.editor-toolbar { display: flex; gap: 3px; flex-wrap: wrap; padding: 8px; border: 1px solid var(--line-strong); border-bottom: none; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--bg); }
+.editor-toolbar button { border: 1px solid transparent; background: transparent; padding: 6px 9px; border-radius: 5px; font-size: 12.5px; cursor: pointer; color: var(--ink-soft); font-weight: 600; }
+.editor-toolbar button:hover { background: var(--surface); border-color: var(--line); }
+.editor-toolbar .sep { width: 1px; background: var(--line-strong); margin: 4px 4px; }
+.editor-content {
+  border: 1px solid var(--line-strong); border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  padding: 14px; min-height: 220px; font-size: 14px; line-height: 1.6; background: var(--surface);
+}
+.editor-content:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.editor-content ul li.todo-line { list-style: none; margin-left: -20px; }
+.editor-content table { border-collapse: collapse; margin: 8px 0; }
+.editor-content table td, .editor-content table th { border: 1px solid var(--line-strong); padding: 6px 10px; font-size: 13px; }
+.editor-content pre { background: var(--bg); padding: 10px; border-radius: 6px; overflow-x: auto; }
+.editor-content code { font-family: var(--font-mono); font-size: 12.5px; }
+.editor-content hr { border: none; border-top: 1px solid var(--line-strong); margin: 12px 0; }
+
+/* ---------------- Action item extraction ---------------- */
+.action-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); font-size: 13.5px; }
+.action-item.added { opacity: 0.6; }
+.action-item .num { font-family: var(--font-mono); color: var(--muted); font-size: 12px; margin-right: 6px; }
+
+/* ---------------- Documents ---------------- */
+.doc-card { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 16px; background: var(--surface); cursor: pointer; transition: border-color .12s; }
+.doc-card:hover { border-color: var(--line-strong); }
+.doc-card .title { font-family: var(--font-display); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.doc-card .snippet { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.doc-tag { display: inline-flex; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; margin-right: 5px; }
+.tag-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tag-chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 12px; cursor: pointer; font-weight: 600; color: var(--ink-soft); }
+.tag-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.doc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* ---------------- Gantt/project cards ---------------- */
+.project-card { border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; background: var(--surface); }
+.project-card .name { font-family: var(--font-display); font-size: 17px; margin-bottom: 4px; }
+.project-card .dates { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+.project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 22px; }
+
+/* ---------------- Admin table extras ---------------- */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.summary-row { display: flex; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+.summary-row .stat-card { flex: 1; min-width: 140px; }
+
+/* ---------------- Mobile ---------------- */
+@media (max-width: 760px) {
+  .app-shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: sticky; top: 0; z-index: 40; flex-direction: row; align-items: center; padding: 10px 12px; overflow-x: auto; }
+  .sidebar-brand { padding: 0 12px 0 0; }
+  .nav-group { flex-direction: row; flex: none; }
+  .nav-label, .nav-divider { display: none; }
+  .nav-link { white-space: nowrap; }
+  .sidebar-user { display: none; }
+  .main { padding: 18px 16px 40px; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .cal-grid { grid-template-columns: repeat(2, 1fr); }
+  .kanban { grid-template-columns: 1fr; }
+  .doc-grid { grid-template-columns: 1fr; }
+  .project-grid { grid-template-columns: 1fr; }
+  .gantt-label { width: 130px; font-size: 12px; }
+  table { min-width: 520px; }
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell" id="shell">
+  <main class="main">
+    <div class="main-header">
+      <div>
+        <h1>Calendar</h1>
+        <div class="sub" id="rangeLabel"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" id="prevWk">← Prev</button>
+        <button class="btn" id="todayWk">Today</button>
+        <button class="btn" id="nextWk">Next →</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </main>
+</div>
+
+<script>
+// ============================================================
+// Estreccella — localStorage data layer (no-backend prototype)
+// Mirrors the Firestore collection shape described in the spec,
+// so pages never need to know whether Firebase is behind this.
+// ============================================================
+
+const NS = 'estreccella_v1';
+const KEY = (col) => `${NS}:${col}`;
+const CURRENT_USER_KEY = `${NS}:currentUser`;
+
+const COLLECTIONS = ['users', 'tasks', 'sprints', 'projects', 'meetings', 'documents'];
+
+function uid(prefix = 'id') {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function readCol(col) {
+  try {
+    const raw = localStorage.getItem(KEY(col));
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    console.error('db read error', col, e);
+    return [];
+  }
+}
+
+function writeCol(col, arr) {
+  localStorage.setItem(KEY(col), JSON.stringify(arr));
+}
+
+const db = {
+  // ---------- generic CRUD ----------
+  all(col) {
+    return readCol(col).slice();
+  },
+  get(col, id) {
+    return readCol(col).find((r) => r.id === id) || null;
+  },
+  where(col, pred) {
+    return readCol(col).filter(pred);
+  },
+  add(col, data) {
+    const rows = readCol(col);
+    const row = { id: uid(col.slice(0, 4)), createdAt: Date.now(), updatedAt: Date.now(), ...data };
+    rows.push(row);
+    writeCol(col, rows);
+    return row;
+  },
+  update(col, id, patch) {
+    const rows = readCol(col);
+    const idx = rows.findIndex((r) => r.id === id);
+    if (idx === -1) return null;
+    rows[idx] = { ...rows[idx], ...patch, updatedAt: Date.now() };
+    writeCol(col, rows);
+    return rows[idx];
+  },
+  remove(col, id) {
+    const rows = readCol(col);
+    const next = rows.filter((r) => r.id !== id);
+    writeCol(col, next);
+    return next.length !== rows.length;
+  },
+
+  // ---------- current user (session stand-in, no auth) ----------
+  currentUser() {
+    const id = localStorage.getItem(CURRENT_USER_KEY);
+    if (!id) return null;
+    return db.get('users', id);
+  },
+  setCurrentUser(id) {
+    localStorage.setItem(CURRENT_USER_KEY, id);
+  },
+
+  // ---------- business rules ----------
+  isOverdue(task) {
+    if (!task.dueDate || task.status === 'done') return false;
+    return new Date(task.dueDate + 'T23:59:59') < new Date();
+  },
+
+  // BR-05 / Auto-Schedule: greedy weekly scheduler within configured work hours
+  autoSchedule(ownerId) {
+    const WORK_HOURS = {
+      1: [8, 17], // Mon
+      2: [9, 18], // Tue
+      3: [9, 18], // Wed
+      4: [8, 17], // Thu
+      5: [9, 18], // Fri
+    };
+    const tasks = db
+      .where('tasks', (t) => t.ownerId === ownerId && t.status !== 'done')
+      .sort((a, b) => (a.priority || 5) - (b.priority || 5));
+
+    const now = new Date();
+    const monday = new Date(now);
+    const day = monday.getDay();
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    monday.setDate(monday.getDate() + diffToMonday);
+    monday.setHours(0, 0, 0, 0);
+
+    // build free-time cursor per weekday (1..5) as a Date pointer
+    const cursors = {};
+    for (let d = 1; d <= 5; d++) {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + (d - 1));
+      date.setHours(WORK_HOURS[d][0], 0, 0, 0);
+      cursors[d] = date;
+    }
+
+    let dPtr = 1;
+    const scheduled = [];
+    for (const task of tasks) {
+      const hours = Math.max(0.5, Number(task.estimatedHours) || 1);
+      let placed = false;
+      let guard = 0;
+      while (!placed && guard < 20) {
+        guard++;
+        if (dPtr > 5) break;
+        const [startH, endH] = WORK_HOURS[dPtr];
+        const cursor = cursors[dPtr];
+        const cursorHour = cursor.getHours() + cursor.getMinutes() / 60;
+        if (cursorHour + hours > endH) {
+          dPtr++;
+          continue;
+        }
+        const start = new Date(cursor);
+        const end = new Date(cursor);
+        end.setTime(start.getTime() + hours * 3600000);
+        db.update('tasks', task.id, {
+          scheduledStart: start.toISOString(),
+          scheduledEnd: end.toISOString(),
+        });
+        scheduled.push(task.id);
+        cursors[dPtr] = end;
+        placed = true;
+      }
+    }
+    return scheduled.length;
+  },
+
+  // BR-08: action-item extraction never mutates original notes
+  extractActionItems(notesHtml) {
+    if (!notesHtml) return [];
+    const tmp = document.createElement('div');
+    tmp.innerHTML = notesHtml;
+    const lines = [];
+    tmp.querySelectorAll('li, p, div').forEach((el) => {
+      const text = el.textContent.trim();
+      if (!text) return;
+      const isTodoLi = el.tagName === 'LI' && el.classList.contains('todo-line');
+      const matchesPrefix = /^(action:|todo:|\[\s?\]|☐|-\s*\[\s?\])/i.test(text);
+      if (isTodoLi || matchesPrefix) {
+        const clean = text.replace(/^(action:|todo:|\[\s?\]|☐|-\s*\[\s?\])\s*/i, '').trim();
+        if (clean) lines.push(clean);
+      }
+    });
+    // de-dupe while preserving order
+    return [...new Set(lines)];
+  },
+
+  // BR-07: MS Project priority (0-1000, default 500) -> P1..P5
+  mapMspPriority(mspPriority) {
+    const p = Number(mspPriority);
+    if (isNaN(p)) return 3;
+    if (p >= 800) return 1;
+    if (p >= 600) return 2;
+    if (p >= 400) return 3;
+    if (p >= 200) return 4;
+    return 5;
+  },
+
+  mapMspStatus(percentComplete) {
+    const pc = Number(percentComplete) || 0;
+    if (pc >= 100) return 'done';
+    if (pc > 0) return 'in-progress';
+    return 'todo';
+  },
+
+  // ---------- import: MS Project XML ----------
+  importMspXml(xmlText, projectId, ownerId) {
+    const parser = new DOMParser();
+    const xml = parser.parseFromString(xmlText, 'text/xml');
+    const taskNodes = Array.from(xml.getElementsByTagName('Task'));
+    let count = 0;
+    taskNodes.forEach((node) => {
+      const get = (tag) => {
+        const el = node.getElementsByTagName(tag)[0];
+        return el ? el.textContent : '';
+      };
+      const name = get('Name');
+      if (!name) return; // skip project-root/summary node with no name
+      const uidVal = get('UID');
+      if (uidVal === '0') return; // root task
+      const start = get('Start');
+      const finish = get('Finish');
+      const percentComplete = get('PercentComplete');
+      const priority = get('Priority');
+      const milestone = get('Milestone') === '1';
+
+      db.add('tasks', {
+        ownerId,
+        projectId,
+        sprintId: null,
+        title: name,
+        description: milestone ? 'Milestone (imported)' : 'Imported from MS Project',
+        priority: db.mapMspPriority(priority),
+        status: db.mapMspStatus(percentComplete),
+        estimatedHours: 8,
+        dueDate: finish ? finish.slice(0, 10) : '',
+        scheduledStart: start || null,
+        scheduledEnd: finish || null,
+        milestone,
+        source: 'msp-import',
+      });
+      count++;
+    });
+    return count;
+  },
+
+  // ---------- reset ----------
+  resetAll() {
+    COLLECTIONS.forEach((c) => localStorage.removeItem(KEY(c)));
+    localStorage.removeItem(CURRENT_USER_KEY);
+  },
+};
+
+window.db = db;
+window.dbUid = uid;
+
+// ============================================================
+// Estreccella — demo data seed (runs once, if no users exist)
+// ============================================================
+
+function seedIfEmpty() {
+  const existingUsers = db.all('users');
+  if (existingUsers.length > 0) return;
+
+  const daysFromNow = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+
+  // ---------- users ----------
+  const admin = db.add('users', {
+    displayName: 'Jordan Reyes',
+    email: 'jordan.reyes@estreccella.demo',
+    jobTitle: 'Senior Project Manager',
+    department: 'Delivery',
+    role: 'admin',
+    status: 'active',
+    avatarColor: '#3D3D8F',
+    lastLogin: Date.now(),
+  });
+  const userMina = db.add('users', {
+    displayName: 'Mina Cabrera',
+    email: 'mina.cabrera@estreccella.demo',
+    jobTitle: 'Business Analyst',
+    department: 'Delivery',
+    role: 'user',
+    status: 'active',
+    avatarColor: '#4C7A5E',
+    lastLogin: Date.now() - 86400000,
+  });
+  const userEli = db.add('users', {
+    displayName: 'Eli Fontanilla',
+    email: 'eli.fontanilla@estreccella.demo',
+    jobTitle: 'QA Engineer',
+    department: 'Delivery',
+    role: 'user',
+    status: 'active',
+    avatarColor: '#C9A227',
+    lastLogin: Date.now() - 2 * 86400000,
+  });
+  db.add('users', {
+    displayName: 'Carlo Mendez',
+    email: 'carlo.mendez@estreccella.demo',
+    jobTitle: 'Frontend Developer',
+    department: 'Engineering',
+    role: 'user',
+    status: 'archived',
+    avatarColor: '#6B5B95',
+    lastLogin: Date.now() - 40 * 86400000,
+  });
+
+  db.setCurrentUser(admin.id);
+
+  // ---------- projects ----------
+  const proj1 = db.add('projects', {
+    ownerId: admin.id,
+    name: 'Client Onboarding Revamp',
+    description: 'Redesign the onboarding flow for new enterprise clients.',
+    startDate: daysFromNow(-10),
+    endDate: daysFromNow(20),
+  });
+  const proj2 = db.add('projects', {
+    ownerId: admin.id,
+    name: 'Q3 Platform Migration',
+    description: 'Migrate legacy reporting stack to the new platform.',
+    startDate: daysFromNow(-5),
+    endDate: daysFromNow(35),
+  });
+
+  // ---------- sprints ----------
+  const sprintActive = db.add('sprints', {
+    ownerId: admin.id,
+    name: 'Sprint 4 — Client Onboarding',
+    goal: 'Ship the redesigned onboarding checklist and welcome email flow.',
+    startDate: daysFromNow(-3),
+    endDate: daysFromNow(11),
+    status: 'active',
+  });
+  const sprintDone = db.add('sprints', {
+    ownerId: admin.id,
+    name: 'Sprint 3 — Discovery',
+    goal: 'Complete stakeholder interviews and requirements doc.',
+    startDate: daysFromNow(-17),
+    endDate: daysFromNow(-4),
+    status: 'completed',
+  });
+
+  // ---------- tasks ----------
+  const taskDefs = [
+    { title: 'Draft onboarding checklist v2', priority: 1, status: 'in-progress', due: 2, hours: 4, sprintId: sprintActive.id, projectId: proj1.id },
+    { title: 'Review welcome email copy', priority: 2, status: 'todo', due: 3, hours: 2, sprintId: sprintActive.id, projectId: proj1.id },
+    { title: 'QA the checklist form validation', priority: 2, status: 'todo', due: 5, hours: 3, sprintId: sprintActive.id, projectId: proj1.id, ownerId: userEli.id },
+    { title: 'Set up onboarding analytics events', priority: 3, status: 'done', due: -1, hours: 5, sprintId: sprintActive.id, projectId: proj1.id },
+    { title: 'Sync with legal on new client contract clause', priority: 1, status: 'todo', due: -2, hours: 1, sprintId: sprintActive.id, projectId: proj1.id },
+    { title: 'Prep migration rollback plan', priority: 1, status: 'todo', due: 6, hours: 3, sprintId: null, projectId: proj2.id },
+    { title: 'Inventory legacy report dependencies', priority: 2, status: 'in-progress', due: 4, hours: 6, sprintId: null, projectId: proj2.id, ownerId: userMina.id },
+    { title: 'Write migration runbook', priority: 3, status: 'todo', due: 9, hours: 4, sprintId: null, projectId: proj2.id },
+    { title: 'Schedule cutover maintenance window', priority: 2, status: 'todo', due: -3, hours: 1, sprintId: null, projectId: proj2.id },
+    { title: 'Interview 3 stakeholders on reporting needs', priority: 3, status: 'done', due: -12, hours: 6, sprintId: sprintDone.id, projectId: proj2.id },
+    { title: 'Publish discovery findings doc', priority: 4, status: 'done', due: -6, hours: 2, sprintId: sprintDone.id, projectId: null },
+    { title: 'Book vendor demo for reporting tool', priority: 4, status: 'todo', due: 12, hours: 1, sprintId: null, projectId: null },
+    { title: 'Update team on sprint 4 goal', priority: 3, status: 'todo', due: 1, hours: 0.5, sprintId: sprintActive.id, projectId: proj1.id },
+    { title: 'Clean up backlog duplicates', priority: 5, status: 'todo', due: 20, hours: 2, sprintId: null, projectId: null },
+    { title: 'Renew workspace software licenses', priority: 5, status: 'todo', due: -8, hours: 1, sprintId: null, projectId: null },
+  ];
+  taskDefs.forEach((t) => {
+    db.add('tasks', {
+      ownerId: t.ownerId || admin.id,
+      sprintId: t.sprintId,
+      projectId: t.projectId,
+      title: t.title,
+      description: '',
+      priority: t.priority,
+      status: t.status,
+      estimatedHours: t.hours,
+      dueDate: daysFromNow(t.due),
+      scheduledStart: null,
+      scheduledEnd: null,
+    });
+  });
+
+  // Auto-schedule admin's own open tasks so Calendar isn't empty on first load
+  db.autoSchedule(admin.id);
+
+  // ---------- meetings ----------
+  const meetingNotes1 = `
+    <p><strong>Attendees:</strong> Jordan, Mina, Eli</p>
+    <p>Discussed the onboarding checklist redesign. Overall direction approved.</p>
+    <ul>
+      <li class="todo-line">☐ Finalize welcome email copy by Thursday</li>
+      <li class="todo-line">☐ QA checklist form validation before demo</li>
+    </ul>
+    <p>Action: Sync with legal on the new client contract clause</p>
+    <p>Next check-in Friday.</p>
+  `;
+  const m1 = db.add('meetings', {
+    ownerId: admin.id,
+    title: 'Sprint 4 Kickoff',
+    dateTime: daysFromNow(-2) + 'T10:00',
+    attendees: 'Jordan Reyes, Mina Cabrera, Eli Fontanilla',
+    linkedProject: 'Client Onboarding Revamp',
+    notes: meetingNotes1,
+  });
+
+  db.add('meetings', {
+    ownerId: admin.id,
+    title: 'Migration Planning Sync',
+    dateTime: daysFromNow(-1) + 'T14:00',
+    attendees: 'Jordan Reyes, Mina Cabrera',
+    linkedProject: 'Q3 Platform Migration',
+    notes: `
+      <p>Reviewed legacy dependency inventory (in progress).</p>
+      <ul>
+        <li class="todo-line">☐ Prep migration rollback plan</li>
+        <li class="todo-line">☐ Schedule cutover maintenance window</li>
+      </ul>
+      <p>Todo: Write migration runbook after inventory is complete</p>
+    `,
+  });
+
+  db.add('meetings', {
+    ownerId: admin.id,
+    title: 'Discovery Wrap-up',
+    dateTime: daysFromNow(-6) + 'T09:00',
+    attendees: 'Jordan Reyes, Eli Fontanilla',
+    linkedProject: 'Q3 Platform Migration',
+    notes: `<p>Closed out discovery sprint. Findings doc published.</p><p>No further action items — moving to planning.</p>`,
+  });
+
+  db.add('meetings', {
+    ownerId: admin.id,
+    title: 'Weekly Status — All Hands',
+    dateTime: daysFromNow(0) + 'T16:00',
+    attendees: 'Jordan Reyes, Mina Cabrera, Eli Fontanilla, Carlo Mendez',
+    linkedProject: '',
+    notes: `<p>Standing weekly. Agenda TBD.</p>`,
+  });
+
+  // ---------- documents ----------
+  db.add('documents', {
+    ownerId: admin.id,
+    title: 'Client Onboarding SOP',
+    tags: 'onboarding, sop, process',
+    linkedProject: 'Client Onboarding Revamp',
+    content: `
+      <h2>Purpose</h2>
+      <p>Standard steps for onboarding a new enterprise client.</p>
+      <h2>Steps</h2>
+      <ol>
+        <li>Send welcome email within 24 hours of contract signature</li>
+        <li>Schedule kickoff call within 5 business days</li>
+        <li>Assign onboarding checklist owner</li>
+      </ol>
+      <table><tr><th>Stage</th><th>Owner</th></tr><tr><td>Welcome</td><td>PM</td></tr><tr><td>Kickoff</td><td>PM + BA</td></tr></table>
+      <ul><li class="todo-line">☐ Confirm checklist template is current each quarter</li></ul>
+    `,
+  });
+
+  db.add('documents', {
+    ownerId: admin.id,
+    title: 'Migration Runbook Draft',
+    tags: 'migration, engineering, runbook',
+    linkedProject: 'Q3 Platform Migration',
+    content: `<h2>Cutover Sequence</h2><p>Draft outline — pending dependency inventory sign-off.</p><pre><code>1. Freeze legacy writes\n2. Snapshot DB\n3. Run migration script\n4. Verify reports</code></pre>`,
+  });
+
+  db.add('documents', {
+    ownerId: admin.id,
+    title: 'Meeting Notes Style Guide',
+    tags: 'process, reference',
+    linkedProject: '',
+    content: `<h2>How we write meeting notes</h2><p>Use the ☐ todo line for anything that should become a task. Keep notes scoped to decisions and action items, not a transcript.</p>`,
+  });
+
+  db.add('documents', {
+    ownerId: admin.id,
+    title: 'Vendor Contact Sheet',
+    tags: 'reference, vendors',
+    linkedProject: '',
+    content: `<h2>Reporting tool vendors</h2><table><tr><th>Vendor</th><th>Contact</th></tr><tr><td>DataViz Co</td><td>sales@dataviz.example</td></tr></table>`,
+  });
+}
+
+window.seedIfEmpty = seedIfEmpty;
+
+// ============================================================
+// Estreccella — shared shell & utilities (no-auth prototype)
+// Every page calls initShell(activeKey) after db.js + seed.js load.
+// ============================================================
+
+const NAV_ITEMS = [
+  { key: 'dashboard', label: 'Dashboard', href: (root) => `${root}index.html`, icon: 'M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 7h7v9h-7v-9ZM4 14h7v6H4v-6Z' },
+  { key: 'calendar', label: 'Calendar', href: (root) => `${root}pages/calendar.html`, icon: 'M7 3v3M17 3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z' },
+  { key: 'projects', label: 'Projects & Timeline', href: (root) => `${root}pages/projects.html`, icon: 'M4 19V5m0 14h16M8 15v-4m4 4V8m4 11v-7' },
+  { key: 'sprint', label: 'Sprint Board', href: (root) => `${root}pages/sprint.html`, icon: 'M4 4h4v16H4V4Zm6 0h4v10h-4V4Zm6 0h4v6h-4V4Z' },
+  { key: 'meetings', label: 'Meetings', href: (root) => `${root}pages/meetings.html`, icon: 'M8 3v3M16 3v3M4 8h16M6 5h12a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm2 8h2m4 0h2m-8 4h2' },
+  { key: 'docs', label: 'Documents', href: (root) => `${root}pages/docs.html`, icon: 'M6 2h9l5 5v15H6V2Zm9 0v5h5M9 12h6m-6 4h6m-6-8h2' },
+];
+
+function pageRoot() {
+  // pages/*.html and admin/*.html are one level deep
+  return location.pathname.includes('/pages/') || location.pathname.includes('/admin/') ? '../' : './';
+}
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function initials(name) {
+  return (name || '?').split(' ').filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join('');
+}
+
+function fmtDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr.length <= 10 ? dateStr + 'T00:00:00' : dateStr);
+  if (isNaN(d)) return '—';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function fmtDateTime(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '—';
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function priorityLabel(p) {
+  return { 1: 'P1 Urgent', 2: 'P2 High', 3: 'P3 Medium', 4: 'P4 Low', 5: 'P5 Someday' }[p] || 'P3 Medium';
+}
+function statusLabel(s) {
+  return { todo: 'To Do', 'in-progress': 'In Progress', done: 'Done' }[s] || s;
+}
+
+function badge(cls, label) {
+  return `<span class="badge badge-${cls}">${escapeHtml(label)}</span>`;
+}
+
+function toast(message, type = 'ok') {
+  let stack = document.querySelector('.toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.className = 'toast-stack';
+    document.body.appendChild(stack);
+  }
+  const el = document.createElement('div');
+  el.className = 'toast' + (type === 'error' ? ' error' : '');
+  el.textContent = message;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+function ensureSeededAndUser() {
+  seedIfEmpty();
+  let user = db.currentUser();
+  if (!user) {
+    const admin = db.all('users').find((u) => u.role === 'admin') || db.all('users')[0];
+    if (admin) db.setCurrentUser(admin.id);
+    user = db.currentUser();
+  }
+  // BR-02: archived users are force-signed-out; on a no-auth prototype, auto-fallback to an active admin
+  if (user && user.status === 'archived') {
+    const fallback = db.all('users').find((u) => u.status === 'active' && u.role === 'admin');
+    if (fallback) {
+      db.setCurrentUser(fallback.id);
+      user = fallback;
+    }
+  }
+  return user;
+}
+
+function renderSidebar(activeKey) {
+  const root = pageRoot();
+  const user = ensureSeededAndUser();
+  const items = NAV_ITEMS.map((item) => `
+    <a class="nav-link ${item.key === activeKey ? 'active' : ''}" href="${item.href(root)}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${item.icon}"/></svg>
+      <span>${item.label}</span>
+    </a>`).join('');
+
+  const adminLink = user && user.role === 'admin' ? `
+    <div class="nav-label">Admin</div>
+    <a class="nav-link ${activeKey === 'admin' ? 'active' : ''}" href="${root}admin/users.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0Zm-8 2a6 6 0 0 0-6 6v1h4m10-7a6 6 0 0 1 6 6v1h-4M12 15a6 6 0 0 0-6 6h12a6 6 0 0 0-6-6Z"/></svg>
+      <span>Users</span>
+    </a>` : '';
+
+  const shell = document.getElementById('shell');
+  const userColor = user ? user.avatarColor || '#3D3D8F' : '#3D3D8F';
+
+  shell.insertAdjacentHTML('afterbegin', `
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <div class="mark">E</div>
+        <div class="name">Estreccella</div>
+      </div>
+      <div class="nav-group">
+        ${items}
+        ${adminLink}
+      </div>
+      <div class="sidebar-user" id="sidebarUserBtn">
+        <div class="avatar" style="background:${userColor}">${initials(user ? user.displayName : '?')}</div>
+        <div class="who">
+          <div class="n">${escapeHtml(user ? user.displayName : 'Guest')}</div>
+          <div class="r">${user ? (user.role === 'admin' ? 'Admin' : 'User') : ''}</div>
+        </div>
+      </div>
+    </nav>
+  `);
+
+  document.getElementById('sidebarUserBtn').addEventListener('click', openProfileSlideover);
+}
+
+function openProfileSlideover() {
+  const user = db.currentUser();
+  if (!user) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'slideover-overlay';
+  overlay.addEventListener('click', () => { overlay.remove(); panel.remove(); });
+
+  const panel = document.createElement('div');
+  panel.className = 'slideover';
+  panel.innerHTML = `
+    <div class="slideover-head">
+      <h3 style="font-size:16px;font-family:var(--font-display)">Profile</h3>
+      <button class="btn btn-ghost btn-icon" id="closeProfile">✕</button>
+    </div>
+    <div class="slideover-body">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar" style="width:52px;height:52px;font-size:18px;background:${user.avatarColor}">${initials(user.displayName)}</div>
+        <div>
+          <div style="font-weight:600">${escapeHtml(user.displayName)}</div>
+          <div style="font-size:12.5px;color:var(--muted)">${escapeHtml(user.email)}</div>
+        </div>
+      </div>
+      <div class="field"><label>Display name</label><input class="input" id="pfName" value="${escapeHtml(user.displayName)}"></div>
+      <div class="field"><label>Job title</label><input class="input" id="pfTitle" value="${escapeHtml(user.jobTitle || '')}"></div>
+      <div class="field"><label>Department</label><input class="input" id="pfDept" value="${escapeHtml(user.department || '')}"></div>
+      <button class="btn btn-primary" id="pfSave">Save changes</button>
+      <div class="nav-divider"></div>
+      <div class="field">
+        <label>Weekly work-hours reference</label>
+        <div style="font-size:13px;color:var(--ink-soft);line-height:1.7">
+          Mon / Thu — 8:00 AM–5:00 PM<br>Tue / Wed / Fri — 9:00 AM–6:00 PM
+        </div>
+      </div>
+      <div class="nav-divider"></div>
+      ${user.role === 'admin' ? '<div class="badge badge-admin" style="width:fit-content">Workspace Admin</div>' : ''}
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  document.body.appendChild(panel);
+  document.getElementById('closeProfile').addEventListener('click', () => { overlay.remove(); panel.remove(); });
+  document.getElementById('pfSave').addEventListener('click', () => {
+    db.update('users', user.id, {
+      displayName: document.getElementById('pfName').value.trim() || user.displayName,
+      jobTitle: document.getElementById('pfTitle').value.trim(),
+      department: document.getElementById('pfDept').value.trim(),
+    });
+    toast('Profile updated');
+    overlay.remove(); panel.remove();
+    renderShellUserOnly();
+  });
+}
+
+function renderShellUserOnly() {
+  const existing = document.querySelector('.sidebar');
+  if (existing) existing.remove();
+  const activeLink = document.querySelector('.nav-link.active');
+  // simplest: full page nav re-render by key lookup from current active
+  const key = window.__activeNavKey || 'dashboard';
+  renderSidebar(key);
+}
+
+function initShell(activeKey) {
+  window.__activeNavKey = activeKey;
+  if (!document.getElementById('shell')) {
+    console.error('Missing #shell container');
+    return;
+  }
+  renderSidebar(activeKey);
+}
+
+function openModal(html, opts = {}) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal ${opts.wide ? 'wide' : ''}">${html}</div>`;
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+  document.body.appendChild(overlay);
+  return overlay;
+}
+function closeModal() {
+  document.querySelectorAll('.modal-overlay').forEach((el) => el.remove());
+}
+
+window.EST = { NAV_ITEMS, escapeHtml, initials, fmtDate, fmtDateTime, priorityLabel, statusLabel, badge, toast, initShell, openModal, closeModal, ensureSeededAndUser };
+
+</script>
+<script>
+EST.initShell('calendar');
+const user = db.currentUser();
+
+let weekStart = (() => {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  const m = new Date(now); m.setDate(now.getDate() + diff); m.setHours(0,0,0,0);
+  return m;
+})();
+
+function dayKey(d) { return d.toISOString().slice(0,10); }
+
+function tasksForDay(dateStr, tasks) {
+  return tasks.filter((t) => {
+    const schedDay = t.scheduledStart ? new Date(t.scheduledStart).toISOString().slice(0,10) : null;
+    return schedDay === dateStr || (!schedDay && t.dueDate === dateStr);
+  });
+}
+
+function render() {
+  const tasks = db.where('tasks', (t) => t.ownerId === user.id);
+  const todayStr = dayKey(new Date());
+  const end = new Date(weekStart); end.setDate(weekStart.getDate() + 6);
+  document.getElementById('rangeLabel').textContent = `${weekStart.toLocaleDateString(undefined,{month:'short',day:'numeric'})} – ${end.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}`;
+
+  let html = '';
+  const DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(weekStart); d.setDate(weekStart.getDate() + i);
+    const dStr = dayKey(d);
+    const isWeekend = i >= 5;
+    const isToday = dStr === todayStr;
+    const dayTasks = tasksForDay(dStr, tasks).sort((a,b) => a.priority - b.priority);
+    html += `
+      <div class="cal-col ${isWeekend ? 'weekend' : ''}">
+        <div class="cal-col-head ${isToday ? 'is-today' : ''}">
+          <div class="dow">${DOW[i]}</div>
+          <div class="dnum">${d.getDate()}</div>
+        </div>
+        <div class="cal-events">
+          ${dayTasks.length === 0 ? '' : dayTasks.map((t) => {
+            const overdue = db.isOverdue(t);
+            const timeLabel = t.scheduledStart ? new Date(t.scheduledStart).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}) : 'Due';
+            return `<div class="cal-event p${t.priority} ${t.status==='done'?'is-done':''} ${overdue?'is-overdue':''}">
+              <div class="t">${EST.escapeHtml(t.title)}</div>
+              <div class="h">${timeLabel}${overdue ? ' · overdue' : ''}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+
+document.getElementById('prevWk').addEventListener('click', () => { weekStart.setDate(weekStart.getDate()-7); render(); });
+document.getElementById('nextWk').addEventListener('click', () => { weekStart.setDate(weekStart.getDate()+7); render(); });
+document.getElementById('todayWk').addEventListener('click', () => {
+  const now = new Date(); const day = now.getDay(); const diff = day === 0 ? -6 : 1 - day;
+  weekStart = new Date(now); weekStart.setDate(now.getDate()+diff); weekStart.setHours(0,0,0,0);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
